@@ -116,6 +116,22 @@ def search():
     ).fetchall()
     return render_template("index.html", books=books, q=q)
 
+@app.route("/login", methods=["GET", "POST"]) # Render the login page
+def login():
+    """Show the login form and handle user login."""
+    if request.method == "GET": # Render the login form for GET requests
+        return render_template("login.html")
+    username = request.form.get("username", "")
+    password = request.form.get("password", "")
+    db = get_db()
+    user = db.execute( 
+        "SELECT id, username, role FROM users WHERE username = ? AND password = ?",
+        (username, password),
+    ).fetchone()
+    if user is None:
+        return render_template("login.html", error="Invalid username or password")
+    return render_template("login.html", message="Login successful")
+
 if __name__ == "__main__": # Run the Flask application
     init_db() # Initialize the database when the application starts
     app.run(host="127.0.0.1", port=3000, debug=True)
