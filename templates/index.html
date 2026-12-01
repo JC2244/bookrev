@@ -12,7 +12,7 @@
     <ul>
         {% for book in books %}
             <li>
-                <strong>{{ book['title'] }}</strong>
+                <strong><a href=/book/{{ book['id'] }}>{{ book['title'] }}</a></strong>
                 by {{ book['author'] }}
                 ({{ book['genre'] }})
             </li>

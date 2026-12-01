@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{# This template extends the base.html template and displays detailed information about a specific book, including its title, author, genre, description, and reviews. #}
+{% block content %}
+    <h2>{{ book['title'] }}</h2>
+    <p>by {{ book['author'] }} ({{ book['genre'] }})</p>
+    <p>{{ book['description'] }}</p>
+
+    <h3>Reviews</h3>
+    {% for r in reviews %}
+        <div>
+            <strong>{{ r['username'] }}</strong> rated it {{ r['rating'] }}/5
+            <p>{{ r['body'] }}</p>
+        </div>
+    {% else %}
+        <p>No reviews yet.</p>
+    {% endfor %}
+
+    {# The review form (step 4.4) will go here once sessions are added #}
+{% endblock %}

@@ -132,6 +132,22 @@ def login():
         return render_template("login.html", error="Invalid username or password")
     return render_template("login.html", message="Login successful")
 
+@app.route("/book/<int:book_id>") # Render the book detail page with reviews
+def book_detail(book_id):   
+    """Show the details of a specific book and its reviews."""
+    db = get_db()
+    book = db.execute(# Fetch the book details from the database based on the book_id
+        "SELECT id, title, author, genre, description FROM books WHERE id = ?",
+        (book_id,),
+    ).fetchone()
+    if book is None:
+        return "Book not found", 404
+    reviews = db.execute(# Fetch reviews for the specific book, joining with the users table to get the username of the reviewer
+        "SELECT reviews.id, reviews.rating, reviews.body, users.username FROM reviews JOIN users ON reviews.user_id = users.id WHERE reviews.book_id = ?",
+        (book_id,),
+    ).fetchall()
+    return render_template("book_detail.html", book=book, reviews=reviews)
+
 if __name__ == "__main__": # Run the Flask application
     init_db() # Initialize the database when the application starts
     app.run(host="127.0.0.1", port=3000, debug=True)
