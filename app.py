@@ -1,18 +1,21 @@
 import os
 import sqlite3
-from flask import Flask, g
+from flask import Flask, g, render_template, request
 
-app = Flask(__name__)
+app = Flask(__name__) # Initialize the Flask application
 
+# Define the path to the database file
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATABASE = os.path.join(BASE_DIR, "bookrev.db")
 
+# Initialize the database
 def init_db():
     """Delete the existing database and create a new one with the required tables."""
-    if os.path.exists(DATABASE):
-        os.remove(DATABASE)
+    if os.path.exists(DATABASE): 
+        os.remove(DATABASE) # Delete the old database so every run starts clean
 
-    conn = sqlite3.connect(DATABASE)
+    conn = sqlite3.connect(DATABASE) # Creates a new empty file
+    # Create the users, books, and reviews tables if they do not exist
     conn.execute("""
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -42,7 +45,7 @@ def init_db():
             FOREIGN KEY (user_id) REFERENCES users(id)
         )
     """)
-    users = [
+    users = [ # Insert sample users into the users table
         ("admin", "admin@example.com", "adminpassword", "admin"),
         ("mckenny", "mckennagrace@example.com", "sotr", "user"),
         ("jlaw", "jennifetlawrence@example.com", "hgmj", "user")
@@ -78,26 +81,41 @@ def init_db():
         "INSERT OR IGNORE INTO reviews (book_id, user_id, rating, body) VALUES (?, ?, ?, ?)",
         reviews
     )
-    conn.commit()
-    conn.close()
+    conn.commit() # Commit the changes to the database
+    conn.close() # Close the database connection
 
-def get_db():
+def get_db(): # Get the database connection
     if "db" not in g:
         g.db = sqlite3.connect(DATABASE)
         g.db.row_factory = sqlite3.Row
     return g.db
 
-@app.teardown_appcontext
+@app.teardown_appcontext # Close the database connection after each request
 def close_db(error):
     db = g.pop("db", None)
     if db is not None:
         db.close()
 
 @app.route("/")
-def index():
-    return "<h1>BookRev – It works!</h1>"
+def index(): # Render the index page with a list of books
+    db = get_db()
+    books = db.execute(
+        "SELECT id, title, author, genre FROM books ORDER BY title"
+    ).fetchall()
+    return render_template("index.html", books=books)
 
+@app.route("/search") # The search functionality for books based on title or author
+def search():
+    q = request.args.get("q", "")
+    like = f"%{q}%"
+    db = get_db()
+    # Search for books where the title or author matches the query, and order the results by title
+    books = db.execute(
+        "SELECT id, title, author, genre FROM books WHERE title LIKE ? OR author LIKE ? ORDER BY title",
+        (like, like)
+    ).fetchall()
+    return render_template("index.html", books=books, q=q)
 
-if __name__ == "__main__":
-    init_db()
+if __name__ == "__main__": # Run the Flask application
+    init_db() # Initialize the database when the application starts
     app.run(host="127.0.0.1", port=3000, debug=True)

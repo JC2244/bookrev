@@ -1,0 +1,21 @@
+<!doctype html>         
+<html lang="en">          
+    <head>
+        <meta charset="utf-8">   
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>BookRev</title>
+    </head>
+    <body>
+        <header>
+            {# This is the base template for the BookRev application#}
+            <h1><a href="/">BookRev</a></h1>
+            <form action="/search" method="get">
+                <input type="text" name="q" placeholder="Search by title or author" aria-label="Search books">
+                <button type="submit">Search</button>
+            </form>
+        </header>
+        <main>
+            {% block content %}{% endblock %}   
+        </main>         
+    </body>
+</html>

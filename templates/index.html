@@ -1,0 +1,23 @@
+{% extends "base.html" %} 
+
+{# This template extends the base.html template and displays a list of books. It also handles search results if a query is provided. #}
+{% block content %}
+    {% if q is defined %}
+        <h2>Results for: {{ q }}</h2>
+        <p id="searchMsg"></p>
+    {% else %}
+        <h2>All books</h2>
+    {% endif %}
+
+    <ul>
+        {% for book in books %}
+            <li>
+                <strong>{{ book['title'] }}</strong>
+                by {{ book['author'] }}
+                ({{ book['genre'] }})
+            </li>
+        {% else %}
+            <li>No books found.</li>
+        {% endfor %}
+    </ul>
+{% endblock %}
