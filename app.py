@@ -108,13 +108,10 @@ def index(): # Render the index page with a list of books
 @app.route("/search") # The search functionality for books based on title or author
 def search():
     q = request.args.get("q", "")
-    like = f"%{q}%"
     db = get_db()
-    # Search for books where the title or author matches the query, and order the results by title
-    books = db.execute(
-        "SELECT id, title, author, genre FROM books WHERE title LIKE ? OR author LIKE ? ORDER BY title",
-        (like, like)
-    ).fetchall()
+    # Insecure query construction using string concatenation, which is vulnerable to SQL injection attacks
+    query = "SELECT id, title, author, genre FROM books WHERE title LIKE '%" + q + "%' OR author LIKE '%" + q + "%' ORDER BY title"
+    books = db.execute(query).fetchall()
     return render_template("index.html", books=books, q=q)
 
 @app.route("/login", methods=["GET", "POST"]) # Render the login page
@@ -125,10 +122,9 @@ def login():
     username = request.form.get("username", "")
     password = request.form.get("password", "")
     db = get_db()
-    user = db.execute( 
-        "SELECT id, username, role FROM users WHERE username = ? AND password = ?",
-        (username, password),
-    ).fetchone()
+    # Insecure query construction using string concatenation, which is vulnerable to SQL injection attacks
+    query = "SELECT id, username, role FROM users WHERE username = '" + username + "' AND password = '" + password + "'"
+    user = db.execute(query).fetchone()
     if user is None:
         return render_template("login.html", error="Invalid username or password") # Render the login form with an error message if the credentials are invalid
     # Store user information in the session for logged-in users
