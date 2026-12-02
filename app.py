@@ -46,7 +46,8 @@ def init_db():
             FOREIGN KEY (user_id) REFERENCES users(id)
         )
     """)
-    users = [ # Insert sample users into the users table
+    # Insecure passwords are stored in plaintext so anyone who reads the database sees them
+    users = [ # Inserted sample users into the users table
         ("admin", "admin@example.com", "adminpassword", "admin"),
         ("mckenny", "mckennagrace@example.com", "sotr", "user"),
         ("jlaw", "jennifetlawrence@example.com", "hgmj", "user")
