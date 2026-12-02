@@ -10,7 +10,7 @@
     {% for r in reviews %}
         <div>
             <strong>{{ r['username'] }}</strong> rated it {{ r['rating'] }}/5
-            <p>{{ r['body'] }}</p>
+            <p>{{ r['body']|safe }}</p>{#Insecure use of the safe filter, which can lead to XSS vulnerabilities if the input is not properly sanitized#}
         </div>
     {% else %}
         <p>No reviews yet.</p>

@@ -3,7 +3,7 @@
 {# This template extends the base.html template and displays a list of books. It also handles search results if a query is provided. #}
 {% block content %}
     {% if q is defined %}
-        <h2>Results for: {{ q }}</h2>
+        <h2>Results for: {{ q|safe }}</h2>{#Insecure use of the safe filter, which can lead to XSS vulnerabilities if the input is not properly sanitized#}
         <p id="searchMsg"></p>
     {% else %}
         <h2>All books</h2>
