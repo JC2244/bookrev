@@ -1,6 +1,8 @@
 import os
 import sqlite3
-from flask import Flask, g, render_template, request, session, redirect
+import traceback
+from flask import Flask, g, render_template, request, session, redirect, jsonify
+from werkzeug.exceptions import HTTPException
 
 app = Flask(__name__) # Initialize the Flask application
 app.secret_key = "bookrev_secret_key" # Set a secret key for session management
@@ -172,6 +174,19 @@ def add_review(book_id):
     db.commit()
     return redirect(f"/book/{book_id}")
 
+@app.route("/api/users") # Insecure API endpoint with no login or admin check, exposes every user's email and password in plaintext
+def api_users():
+    """Return all user as JSON including their email and password in plaintext"""
+    db = get_db()
+    users = db.execute("SELECT id, username, email, password, role FROM users").fetchall()
+    return jsonify([dict(user) for user in users])
+
+@app.errorhandler(Exception) # Insecure error handling that exposes the full stack trace to the user
+def handle_exception(e):
+    """Show any unexpected error with its full stack trace"""
+    if isinstance(e, HTTPException): # If the exception is an HTTPException return it as is
+        return e 
+    return "<h1>Internal Server Error</h1><pre>" + "".join(traceback.format_exception(e)) + "</pre>", 500
 if __name__ == "__main__": # Run the Flask application
     init_db() # Initialize the database when the application starts
     app.run(host="127.0.0.1", port=3000, debug=True)
