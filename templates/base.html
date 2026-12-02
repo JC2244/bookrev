@@ -4,6 +4,7 @@
         <meta charset="utf-8">   
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>BookRev</title>
+        <link rel="stylesheet" href="/static/style.css"> {# Link to the CSS file for styling #}
     </head>
     <body>
         <header>
@@ -24,6 +25,7 @@
         </header>
         <main>
             {% block content %}{% endblock %}   
-        </main>         
+        </main>   
+        <script src="/static/main.js"></script> {# Include the main.js script for handling search functionality #} 
     </body>
 </html>
