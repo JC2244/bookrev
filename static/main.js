@@ -4,6 +4,6 @@ const q = params.get("q");
 const msg = document.getElementById("searchMsg");
 
 if (q && msg) {
-    // SECURE textContent inserts the text as plain text never as HTML
-    msg.textContent = "You searched for: " + q;
+    // Insecure use of innerHTML which can lead to XSS vulnerabilities if the input is not properly sanitized
+    msg.innerHTML = "You searched for: " + q;
 }
