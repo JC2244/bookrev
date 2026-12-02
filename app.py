@@ -1,8 +1,9 @@
 import os
 import sqlite3
-from flask import Flask, g, render_template, request
+from flask import Flask, g, render_template, request, session, redirect
 
 app = Flask(__name__) # Initialize the Flask application
+app.secret_key = "bookrev_secret_key" # Set a secret key for session management
 
 # Define the path to the database file
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -130,7 +131,16 @@ def login():
     ).fetchone()
     if user is None:
         return render_template("login.html", error="Invalid username or password")
-    return render_template("login.html", message="Login successful")
+    session["user_id"] = user["id"]
+    session["username"] = user["username"]
+    session["role"] = user["role"]
+    return redirect("/")
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    """Log the user out by clearing their session."""
+    session.clear()
+    return redirect("/")
 
 @app.route("/book/<int:book_id>") # Render the book detail page with reviews
 def book_detail(book_id):   

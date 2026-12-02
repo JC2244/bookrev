@@ -9,7 +9,14 @@
         <header>
             {# This is the base template for the BookRev application#}
             <h1><a href="/">BookRev</a></h1>
-            <a href="/login">Log in</a>
+            {% if session.get('username') %}
+                <span>Welcome, {{ session['username'] }}</span>
+                <form action="/logout" method="post">
+                    <button type="submit">Log out</button>
+                </form>
+            {% else %}
+                <a href="/login">Log in</a>
+            {% endif %}
             <form action="/search" method="get">
                 <input type="text" name="q" placeholder="Search by title or author" aria-label="Search books">
                 <button type="submit">Search</button>
