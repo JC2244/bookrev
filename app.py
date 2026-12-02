@@ -1,6 +1,7 @@
 import os
 import sqlite3
 from flask import Flask, g, render_template, request, session, redirect
+from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__) # Initialize the Flask application
 app.secret_key = "bookrev_secret_key" # Set a secret key for session management
@@ -46,10 +47,10 @@ def init_db():
             FOREIGN KEY (user_id) REFERENCES users(id)
         )
     """)
-    users = [ # Insert sample users into the users table
-        ("admin", "admin@example.com", "adminpassword", "admin"),
-        ("mckenny", "mckennagrace@example.com", "sotr", "user"),
-        ("jlaw", "jennifetlawrence@example.com", "hgmj", "user")
+    users = [ # Inserted sample users with hashed passwords (never store plaintext)
+        ("admin", "admin@example.com", generate_password_hash("adminpassword"), "admin"),
+        ("mckenny", "mckennagrace@example.com", generate_password_hash("sotr"), "user"),
+        ("jlaw", "jennifetlawrence@example.com", generate_password_hash("hgmj"), "user")
     ]
     conn.executemany(
         "INSERT OR IGNORE INTO users (username, email, password, role) VALUES (?, ?, ?, ?)",
@@ -125,12 +126,12 @@ def login():
     username = request.form.get("username", "")
     password = request.form.get("password", "")
     db = get_db()
-    user = db.execute( 
-        "SELECT id, username, role FROM users WHERE username = ? AND password = ?",
-        (username, password),
+    user = db.execute( # Find the user by username only and the password is checked against the hash 
+        "SELECT id, username, password, role FROM users WHERE username = ?",
+        (username,),
     ).fetchone()
-    if user is None:
-        return render_template("login.html", error="Invalid username or password") # Render the login form with an error message if the credentials are invalid
+    if user is None or not check_password_hash(user["password"], password): # Same message whether the username or the password is wrong
+        return render_template("login.html", error="Invalid username or password")
     # Store user information in the session for logged-in users
     session["user_id"] = user["id"]
     session["username"] = user["username"]
