@@ -130,13 +130,14 @@ def login():
         (username, password),
     ).fetchone()
     if user is None:
-        return render_template("login.html", error="Invalid username or password")
+        return render_template("login.html", error="Invalid username or password") # Render the login form with an error message if the credentials are invalid
+    # Store user information in the session for logged-in users
     session["user_id"] = user["id"]
     session["username"] = user["username"]
     session["role"] = user["role"]
     return redirect("/")
 
-@app.route("/logout", methods=["POST"])
+@app.route("/logout", methods=["POST"]) # Handle user logout by clearing the session and redirecting to the home page
 def logout():
     """Log the user out by clearing their session."""
     session.clear()
@@ -157,6 +158,22 @@ def book_detail(book_id):
         (book_id,),
     ).fetchall()
     return render_template("book_detail.html", book=book, reviews=reviews)
+
+@app.route("/book/<int:book_id>/reviews", methods=["POST"]) # Handle the submission of a new review for a book
+def add_review(book_id):
+    """Add a new review by a logged in user for a specific book."""
+    if not session.get("user_id"): # Check if the user is logged in if not, redirect to the login page
+        return redirect("/login")
+    rating = request.form.get("rating")
+    body = request.form.get("body")
+
+    db = get_db()
+    db.execute( # Insert the new review into the reviews table with the book_id, user_id, rating, and body
+        "INSERT INTO reviews (book_id, user_id, rating, body) VALUES (?, ?, ?, ?)",
+        (book_id, session["user_id"], rating, body),
+    )
+    db.commit()
+    return redirect(f"/book/{book_id}")
 
 if __name__ == "__main__": # Run the Flask application
     init_db() # Initialize the database when the application starts
