@@ -3,6 +3,22 @@ BookRev is a small book review web application
 Users can browse and search books, log in, and post reviews.
 The project compares vulnerable and secure versions of the same application.
 
+## WARNING: Insecure branch
+This branch is deliberately vulnerable 
+Do not deploy it, do not expose it to the internet and do not use real passwords.
+Run it only on your own machine (127.0.0.1)
+
+|Vulnerability | Where | Test |
+|---|---|---|
+|SQL injection (login bypass) | app.py login route | Username admin' --, any password 
+|SQL injection (data theft) | app.py search route | Search ' UNION SELECT id, username, email, password FROM users --
+|Reflected XSS | templates/index.html (q\|safe) | `/search?q=<script>alert(1)</script>`
+|Stored XSS | templates/book_detail.html (r['body']\|safe) | Post the review `<script>alert('stored')</script>`
+|DOM-based XSS | static/main.js (innerHTML) | `/search?q=<img src=x onerror=alert("dom")>`
+|Plaintext passwords | app.py seed data | Open bookrev.db and view the users table 
+|Sensitive data exposure / broken access control | app.py /api/users | Open /api/users while logged out 
+|Stack trace disclosure | app.py error handler | Search Girl's 
+
 ## Branches
 |Branch | Purpose |
 
