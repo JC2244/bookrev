@@ -3,7 +3,7 @@ import sqlite3
 from flask import Flask, g, render_template, request, session, redirect
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.exceptions import HTTPException
-from security_log import log_event
+from security_log import log_event, login_failed
 
 app = Flask(__name__) # Initialize the Flask application
 app.secret_key = "bookrev_secret_key" # Set a secret key for session management
@@ -135,7 +135,7 @@ def login():
         (username,),
     ).fetchone()
     if user is None or not check_password_hash(user["password"], password): # Same message whether the username or the password is wrong
-        log_event("LOGIN_FAIL", username=username, ip=request.remote_addr) # Log the failed login attempt with the username and IP address to keep track of potential security threats
+        login_failed(username, request.remote_addr) # Log the failed login attempt with the username and IP address to keep track of potential security threats
         return render_template("login.html", error="Invalid username or password")
     # Store user information in the session for logged-in users
     session.clear() # Securely clear the session to prevent session fixation attacks
