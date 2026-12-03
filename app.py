@@ -136,6 +136,7 @@ def login():
     if user is None or not check_password_hash(user["password"], password): # Same message whether the username or the password is wrong
         return render_template("login.html", error="Invalid username or password")
     # Store user information in the session for logged-in users
+    session.clear() # Securely clear the session to prevent session fixation attacks
     session["user_id"] = user["id"]
     session["username"] = user["username"]
     session["role"] = user["role"]
@@ -171,7 +172,7 @@ def add_review(book_id):
     rating = request.form.get("rating", "")
     body = request.form.get("body", "").strip()
     # Securely validate the rating and review body to ensure they meet the required criteria and cant be tampered with
-    if rating not in ["1", "2", "3", "4", "5"] or not body: # Validate the rating and review body
+    if rating not in ["1", "2", "3", "4", "5"]: # Validate the rating and review body
         return "Rating must be  a whole number from 1-5", 400
     if len(body) < 1 or len(body) > 1000: # Validate the length of the review body
         return "Review must be between 1 and 1000 characters", 400
