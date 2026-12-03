@@ -3,6 +3,7 @@ import sqlite3
 from flask import Flask, g, render_template, request, session, redirect
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.exceptions import HTTPException
+from security_log import log_event
 
 app = Flask(__name__) # Initialize the Flask application
 app.secret_key = "bookrev_secret_key" # Set a secret key for session management
@@ -134,12 +135,14 @@ def login():
         (username,),
     ).fetchone()
     if user is None or not check_password_hash(user["password"], password): # Same message whether the username or the password is wrong
+        log_event("LOGIN_FAIL", username=username, ip=request.remote_addr) # Log the failed login attempt with the username and IP address to keep track of potential security threats
         return render_template("login.html", error="Invalid username or password")
     # Store user information in the session for logged-in users
     session.clear() # Securely clear the session to prevent session fixation attacks
     session["user_id"] = user["id"]
     session["username"] = user["username"]
     session["role"] = user["role"]
+    log_event("LOGIN_OK", username=user["username"], ip=request.remote_addr) # Log the successful login with the username and IP address
     return redirect("/")
 
 @app.route("/logout", methods=["POST"]) # Handle user logout by clearing the session and redirecting to the home page
@@ -183,6 +186,7 @@ def add_review(book_id):
         (book_id, session["user_id"], rating, body),
     )
     db.commit()
+    log_event("REVIEW_POSTED", user_id=session["user_id"],book_id=book_id) # Log the review posting event with the user_id and book_id to keep track of user activity
     return redirect(f"/book/{book_id}")
 
 @app.errorhandler(Exception) # Handle any unhandled exceptions and return a generic error message
@@ -190,6 +194,7 @@ def handle_error(e):
     """Show a generic error message without revealing any internal details"""
     if isinstance(e,HTTPException): # If the error is an HTTPException, return the error message and status code
         return e
+    log_event("ERROR", level = "WARNING", error=repr(e), path=request.path) # Log the error with the error message and the path where it occurred to help with debugging and monitoring
     return "Something went wrong", 500
 
 if __name__ == "__main__": # Run the Flask application
