@@ -110,6 +110,8 @@ def index(): # Render the index page with a list of books
 @app.route("/search") # The search functionality for books based on title or author
 def search():
     q = request.args.get("q", "")
+    if len(q) > 100: # Secure by rejecting search text longer then 100 characters
+        return "Search must be 100 characters or less", 400
     like = f"%{q}%"
     db = get_db()
     # Search for books where the title or author matches the query, and order the results by title
@@ -166,8 +168,13 @@ def add_review(book_id):
     """Add a new review by a logged in user for a specific book."""
     if not session.get("user_id"): # Check if the user is logged in if not, redirect to the login page
         return redirect("/login")
-    rating = request.form.get("rating")
-    body = request.form.get("body")
+    rating = request.form.get("rating", "")
+    body = request.form.get("body", "").strip()
+    # Securely validate the rating and review body to ensure they meet the required criteria and cant be tampered with
+    if rating not in ["1", "2", "3", "4", "5"] or not body: # Validate the rating and review body
+        return "Rating must be  a whole number from 1-5", 400
+    if len(body) < 1 or len(body) > 1000: # Validate the length of the review body
+        return "Review must be between 1 and 1000 characters", 400
 
     db = get_db()
     db.execute( # Insert the new review into the reviews table with the book_id, user_id, rating, and body
@@ -177,10 +184,10 @@ def add_review(book_id):
     db.commit()
     return redirect(f"/book/{book_id}")
 
-@app.errorhandler(Exception)
+@app.errorhandler(Exception) # Handle any unhandled exceptions and return a generic error message
 def handle_error(e):
     """Show a generic error message without revealing any internal details"""
-    if isinstance(e,HTTPException):
+    if isinstance(e,HTTPException): # If the error is an HTTPException, return the error message and status code
         return e
     return "Something went wrong", 500
 
