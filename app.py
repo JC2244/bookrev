@@ -2,6 +2,7 @@ import os
 import sqlite3
 from flask import Flask, g, render_template, request, session, redirect
 from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.exceptions import HTTPException
 
 app = Flask(__name__) # Initialize the Flask application
 app.secret_key = "bookrev_secret_key" # Set a secret key for session management
@@ -175,6 +176,13 @@ def add_review(book_id):
     )
     db.commit()
     return redirect(f"/book/{book_id}")
+
+@app.errorhandler(Exception)
+def handle_error(e):
+    """Show a generic error message without revealing any internal details"""
+    if isinstance(e,HTTPException):
+        return e
+    return "Something went wrong", 500
 
 if __name__ == "__main__": # Run the Flask application
     init_db() # Initialize the database when the application starts
