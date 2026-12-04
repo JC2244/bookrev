@@ -1,4 +1,5 @@
 import os
+import secrets
 import sqlite3
 from flask import Flask, g, render_template, request, session, redirect
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -6,7 +7,7 @@ from werkzeug.exceptions import HTTPException
 from security_log import log_event, login_failed
 
 app = Flask(__name__) # Initialize the Flask application
-app.secret_key = "bookrev_secret_key" # Set a secret key for session management
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32) # Load the secret key from an environment variable, or generate a random one so the key is never stored in the code
 
 # Define the path to the database file
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
